@@ -18,9 +18,8 @@
     <sys:Double x:Key="OverlayImageWidth">80</sys:Double>
     <sys:Double x:Key="OverlayImageHeight">80</sys:Double>
     <sys:Double x:Key="OverlayImageOpacity">0.9</sys:Double>
-    <!-- Расположение (можно менять Left/Right/Top/Bottom или Center) -->
-    <HorizontalAlignment x:Key="OverlayImageHAlign">Right</HorizontalAlignment>
     <VerticalAlignment x:Key="OverlayImageVAlign">Bottom</VerticalAlignment>
+    <!-- Расположение (можно менять Left/Right/Top/Bottom или Center) -->
     <FontFamily x:Key="FontFamily">Consolas</FontFamily>
     <sys:Double x:Key="FontSize">16</sys:Double>
     <CornerRadius x:Key="CornerRadius">15</CornerRadius>

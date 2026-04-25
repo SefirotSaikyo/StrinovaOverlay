@@ -111,11 +111,6 @@ namespace StrinovaOverlay
                     OverlayImage.Source = new BitmapImage(new Uri(path));
                     OverlayImage.Visibility = Visibility.Visible;
 
-                    if (TryFindResource("OverlayImageWidth") is double w) OverlayImage.Width = w;
-                    if (TryFindResource("OverlayImageHeight") is double h) OverlayImage.Height = h;
-                    if (TryFindResource("OverlayImageOpacity") is double op) OverlayImage.Opacity = op;
-                    if (TryFindResource("OverlayImageHAlign") is HorizontalAlignment ha) OverlayImage.HorizontalAlignment = ha;
-                    if (TryFindResource("OverlayImageVAlign") is VerticalAlignment va) OverlayImage.VerticalAlignment = va;
                 }
                 else
                 {
@@ -128,8 +123,6 @@ namespace StrinovaOverlay
             {
                 OverlayImage.Visibility = Visibility.Collapsed;
             }
-        }
-        // ==================== ГОРЯЧИЕ КЛАВИШИ ====================
         private void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
             if (_hotkeyManager == null)
