@@ -1,0 +1,101 @@
+﻿<Window x:Class="StrinovaOverlay.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ResizeMode="CanResizeWithGrip"
+        Width="250" Height="110"
+        MouseLeftButtonDown="Window_MouseLeftButtonDown"
+        PreviewMouseLeftButtonDown="Window_MouseLeftButtonDown">
+
+    <Window.Resources>
+        <!-- Стиль прозрачного ComboBox -->
+        <Style TargetType="ComboBox">
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextColor}" />
+            <Setter Property="Background" Value="{DynamicResource ComboBoxBackground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="Padding" Value="4,2" />
+        </Style>
+
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextColor}" />
+            <Setter Property="Background" Value="#CC111111" />
+            <Setter Property="Padding" Value="4,2" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border Name="Border"
+                                Background="{TemplateBinding Background}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="#44FFFFFF" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Border x:Name="MainBorder"
+            Background="{DynamicResource OverlayBackground}"
+            CornerRadius="{DynamicResource CornerRadius}"
+            BorderBrush="{DynamicResource BorderBrush}"
+            BorderThickness="1">
+        <Grid Margin="8">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Кастомное изображение темы (персонаж/ранг) -->
+            <Image x:Name="OverlayImage" Grid.RowSpan="3"
+                   Visibility="Collapsed"
+                   Stretch="None"
+                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+            <!-- Выбор сезона -->
+            <DockPanel Grid.Row="0" Margin="0,0,0,4">
+                <Button Content="+" Width="22" Height="22" FontSize="14" FontWeight="Bold"
+                        VerticalAlignment="Center" Margin="0,0,4,0"
+                        Background="Transparent" Foreground="{DynamicResource SettingsButtonFg}"
+                        BorderThickness="0" Cursor="Hand" Click="AddSeason_Click" ToolTip="Новый сезон"/>
+                <ComboBox x:Name="SeasonComboBox"
+                          Foreground="{DynamicResource PrimaryTextColor}"
+                          Background="Transparent" BorderBrush="{DynamicResource BorderBrush}"
+                          FontSize="10" Height="22"
+                          MouseDoubleClick="SeasonComboBox_MouseDoubleClick"
+                          SelectionChanged="SeasonComboBox_SelectionChanged"/>
+            </DockPanel>
+
+            <!-- Статистика -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Grid.Row="1">
+                <TextBlock Text="W:" Foreground="{DynamicResource WinColor}" FontWeight="Bold"
+                           FontSize="{DynamicResource FontSize}" FontFamily="{DynamicResource FontFamily}"
+                           VerticalAlignment="Center"/>
+                <TextBlock x:Name="WinsText" Text="0" Foreground="{DynamicResource PrimaryTextColor}"
+                           FontSize="{DynamicResource FontSize}" Margin="4,0" VerticalAlignment="Center"/>
+                <TextBlock Text="L:" Foreground="{DynamicResource LossColor}" FontWeight="Bold"
+                           FontSize="{DynamicResource FontSize}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                <TextBlock x:Name="LossesText" Text="0" Foreground="{DynamicResource PrimaryTextColor}"
+                           FontSize="{DynamicResource FontSize}" Margin="4,0" VerticalAlignment="Center"/>
+                <TextBlock x:Name="WinrateText" Text="50%" Foreground="{DynamicResource WinrateColor}"
+                           FontSize="12" Margin="10,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+
+            <!-- Кнопка настроек -->
+            <Button Content="⚙" Grid.Row="2" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                    Background="Transparent" Foreground="{DynamicResource SettingsButtonFg}"
+                    BorderThickness="0" FontSize="14"
+                    Cursor="Hand" Click="SettingsButton_Click" ToolTip="Настройки"/>
+        </Grid>
+    </Border>
+</Window>

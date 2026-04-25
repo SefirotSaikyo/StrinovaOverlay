@@ -1,0 +1,27 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <SolidColorBrush x:Key="OverlayBackground" Color="#44001122" />
+    <SolidColorBrush x:Key="BorderBrush" Color="#FFFF00FF" />
+    <SolidColorBrush x:Key="WinColor" Color="#00FFAA" />
+    <SolidColorBrush x:Key="LossColor" Color="#FF0044" />
+    <SolidColorBrush x:Key="WinrateColor" Color="#FFD700" />
+    <SolidColorBrush x:Key="PrimaryTextColor" Color="#DDDDDD" />
+    <SolidColorBrush x:Key="ButtonWinBg" Color="#6600AA" />
+    <SolidColorBrush x:Key="ButtonLossBg" Color="#AA0044" />
+    <SolidColorBrush x:Key="ButtonForeground" Color="White" />
+    <SolidColorBrush x:Key="SettingsButtonFg" Color="#FFFF00FF" />
+    <SolidColorBrush x:Key="ComboBoxBackground" Color="#88001122" />
+    <!-- Изображение-украшение -->
+    <sys:String x:Key="OverlayImageFileName">cyberpunk_char.png</sys:String>
+    <sys:Double x:Key="OverlayImageWidth">80</sys:Double>
+    <sys:Double x:Key="OverlayImageHeight">80</sys:Double>
+    <sys:Double x:Key="OverlayImageOpacity">0.9</sys:Double>
+    <!-- Расположение (можно менять Left/Right/Top/Bottom или Center) -->
+    <HorizontalAlignment x:Key="OverlayImageHAlign">Right</HorizontalAlignment>
+    <VerticalAlignment x:Key="OverlayImageVAlign">Bottom</VerticalAlignment>
+    <FontFamily x:Key="FontFamily">Consolas</FontFamily>
+    <sys:Double x:Key="FontSize">16</sys:Double>
+    <CornerRadius x:Key="CornerRadius">15</CornerRadius>
+</ResourceDictionary>

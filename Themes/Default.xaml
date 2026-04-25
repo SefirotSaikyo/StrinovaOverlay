@@ -1,0 +1,24 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- Цвета и кисти -->
+    <SolidColorBrush x:Key="OverlayBackground" Color="#22000000" />
+    <SolidColorBrush x:Key="BorderBrush" Color="#AAFFFFFF" />
+    <SolidColorBrush x:Key="WinColor" Color="#4CAF50" />
+    <SolidColorBrush x:Key="LossColor" Color="#F44336" />
+    <SolidColorBrush x:Key="WinrateColor" Color="Yellow" />
+    <SolidColorBrush x:Key="PrimaryTextColor" Color="White" />
+    <SolidColorBrush x:Key="ButtonWinBg" Color="#2E7D32" />
+    <SolidColorBrush x:Key="ButtonLossBg" Color="#B71C1C" />
+    <SolidColorBrush x:Key="ButtonForeground" Color="White" />
+    <SolidColorBrush x:Key="SettingsButtonFg" Color="#88FFFFFF" />
+    <SolidColorBrush x:Key="ComboBoxBackground" Color="#88000000" />
+
+    <!-- Шрифты -->
+    <FontFamily x:Key="FontFamily">Segoe UI</FontFamily>
+    <sys:Double x:Key="FontSize">14</sys:Double>
+
+    <!-- Скругление углов -->
+    <CornerRadius x:Key="CornerRadius">10</CornerRadius>
+</ResourceDictionary>
