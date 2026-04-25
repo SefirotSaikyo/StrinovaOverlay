@@ -1,6 +1,5 @@
-﻿using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
+﻿using System;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Windows;
@@ -8,6 +7,8 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using Newtonsoft.Json;
 
 namespace StrinovaOverlay
 {
@@ -21,6 +22,11 @@ namespace StrinovaOverlay
         private SeasonStats _currentSeasonStats = new SeasonStats();
         private string _currentSeasonFilePath;
 
+        // Привязка к игре
+        private DispatcherTimer _processCheckTimer;
+        private string _gameProcessName = "strinova"; // Подправьте под точное имя процесса Strinova
+
+        // Перетаскивание окна
         private bool _isDragging = false;
         private Point _dragStartPoint;
 
@@ -28,24 +34,42 @@ namespace StrinovaOverlay
         {
             InitializeComponent();
 
+            // Пути
             string baseDir = AppDomain.CurrentDomain.BaseDirectory;
             settingsFilePath = Path.Combine(baseDir, "stats.json");
             Directory.CreateDirectory(Path.Combine(baseDir, "Stats"));
 
+            // Иконка окна (app.ico должен лежать в корне проекта, Build Action = Resource)
+            try { this.Icon = new BitmapImage(new Uri("pack://application:,,,/app.ico")); } catch { }
+
+            // Загрузка настроек и темы
             LoadSettings();
             ApplyCurrentTheme();
             UpdateBackground();
             UpdateOverlayImage();
 
+            // Сезоны
             LoadSeasonList();
             SelectCurrentSeason();
             UpdateUi();
 
+            // Горячие клавиши после загрузки окна
             this.Loaded += MainWindow_Loaded;
 
+            // Перетаскивание
             this.MouseLeftButtonDown += Window_MouseLeftButtonDown;
             this.MouseMove += Window_MouseMove;
             this.MouseLeftButtonUp += Window_MouseLeftButtonUp;
+
+            // Привязка к процессу Strinova
+            this.Visibility = Visibility.Collapsed; // начинаем скрыто
+            _processCheckTimer = new DispatcherTimer();
+            _processCheckTimer.Interval = TimeSpan.FromSeconds(3);
+            _processCheckTimer.Tick += CheckGameProcess;
+            this.Loaded += (s, e) => {
+                _processCheckTimer.Start();
+                CheckGameProcess(null, null);
+            };
         }
 
         // ==================== ОБЩИЕ НАСТРОЙКИ ====================
@@ -84,18 +108,20 @@ namespace StrinovaOverlay
             UpdateOverlayImage();
             SaveSettings();
             Application.Current.Dispatcher.BeginInvoke(
-                System.Windows.Threading.DispatcherPriority.Loaded,
+                DispatcherPriority.Loaded,
                 new Action(() => { this.Left = left; this.Top = top; })
             );
         }
 
         private void UpdateBackground()
         {
+            // Используем корневой Border через Content — надёжнее, чем привязка по имени
+            if (!(this.Content is Border mainBorder)) return;
             var imageBrush = TryFindResource("OverlayBackgroundImage") as ImageBrush;
             if (imageBrush != null)
-                MainBorder.Background = imageBrush;
+                mainBorder.Background = imageBrush;
             else
-                MainBorder.Background = (Brush)FindResource("OverlayBackground");
+                mainBorder.Background = (Brush)FindResource("OverlayBackground");
         }
 
         private void UpdateOverlayImage()
@@ -111,6 +137,27 @@ namespace StrinovaOverlay
                     OverlayImage.Source = new BitmapImage(new Uri(path));
                     OverlayImage.Visibility = Visibility.Visible;
 
+                    // Размеры – если не заданы, ставим 64x64 по умолчанию
+                    double width = TryFindResource("OverlayImageWidth") as double? ?? 64;
+                    double height = TryFindResource("OverlayImageHeight") as double? ?? 64;
+                    OverlayImage.Width = width;
+                    OverlayImage.Height = height;
+                    OverlayImage.Stretch = Stretch.Uniform; // сохраняем пропорции
+
+                    // Прозрачность
+                    double opacity = TryFindResource("OverlayImageOpacity") as double? ?? 1.0;
+                    OverlayImage.Opacity = opacity;
+
+                    // Выравнивание
+                    if (TryFindResource("OverlayImageHAlign") is HorizontalAlignment ha)
+                        OverlayImage.HorizontalAlignment = ha;
+                    else
+                        OverlayImage.HorizontalAlignment = HorizontalAlignment.Center;
+
+                    if (TryFindResource("OverlayImageVAlign") is VerticalAlignment va)
+                        OverlayImage.VerticalAlignment = va;
+                    else
+                        OverlayImage.VerticalAlignment = VerticalAlignment.Center;
                 }
                 else
                 {
@@ -123,6 +170,7 @@ namespace StrinovaOverlay
             {
                 OverlayImage.Visibility = Visibility.Collapsed;
             }
+        }        // ==================== ГОРЯЧИЕ КЛАВИШИ ====================
         private void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
             if (_hotkeyManager == null)
@@ -169,6 +217,23 @@ namespace StrinovaOverlay
                 }
             }
             return (mod, key);
+        }
+
+        // ==================== ПРИВЯЗКА К ПРОЦЕССУ ====================
+        private void CheckGameProcess(object sender, EventArgs e)
+        {
+            bool isRunning = Process.GetProcessesByName(_gameProcessName).Length > 0;
+            if (!isRunning)
+                isRunning = Process.GetProcessesByName("StrinovaClient").Length > 0;
+
+            try
+            {
+                if (isRunning && this.Visibility != Visibility.Visible)
+                    this.Visibility = Visibility.Visible;
+                else if (!isRunning && this.Visibility == Visibility.Visible)
+                    this.Visibility = Visibility.Collapsed;
+            }
+            catch { /* окно уже уничтожено */ }
         }
 
         // ==================== СЕЗОНЫ ====================
@@ -229,6 +294,7 @@ namespace StrinovaOverlay
 
         private void SaveSeasonStats()
         {
+            if (string.IsNullOrEmpty(_currentSeasonFilePath)) return;
             string json = JsonConvert.SerializeObject(_currentSeasonStats, Formatting.Indented);
             File.WriteAllText(_currentSeasonFilePath, json);
         }
@@ -339,7 +405,8 @@ namespace StrinovaOverlay
         // ==================== ПЕРЕТАСКИВАНИЕ ====================
         private void Window_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
-            if (e.OriginalSource is Button || e.OriginalSource is ComboBox) return;
+            if (e.OriginalSource is Button || e.OriginalSource is ComboBox || e.OriginalSource is Image)
+                return;
             _isDragging = true;
             _dragStartPoint = e.GetPosition(this);
         }
@@ -362,12 +429,13 @@ namespace StrinovaOverlay
         protected override void OnClosed(EventArgs e)
         {
             SaveSeasonStats();
+            _processCheckTimer?.Stop();
             _hotkeyManager?.Dispose();
             base.OnClosed(e);
         }
     }
 
-    // Модели данных (можно оставить здесь или вынести в отдельные файлы)
+    // Модели данных
     public class SeasonStats
     {
         public int Wins { get; set; } = 0;

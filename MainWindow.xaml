@@ -10,6 +10,7 @@
         MouseLeftButtonDown="Window_MouseLeftButtonDown"
         PreviewMouseLeftButtonDown="Window_MouseLeftButtonDown">
 
+
     <Window.Resources>
         <!-- Стиль прозрачного ComboBox -->
         <Style TargetType="ComboBox">
