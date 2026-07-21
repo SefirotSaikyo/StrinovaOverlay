@@ -1,51 +1,53 @@
 ﻿<Window x:Class="StrinovaOverlay.SettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Настройки" Width="450" Height="400"
+        Title="Настройки" Width="500" Height="450"
+        MinWidth="400" MinHeight="300"
         WindowStartupLocation="CenterOwner"
-        ResizeMode="NoResize">
+        ResizeMode="CanResizeWithGrip">
     <TabControl Margin="10">
         <!-- Вкладка Темы -->
         <TabItem Header="Темы">
-            <StackPanel Margin="10">
-                <TextBlock Text="Доступные темы:" FontWeight="Bold" Margin="0,0,0,10"/>
-                <ListBox x:Name="ThemeListBox" Height="120"
-                         MouseDoubleClick="ThemeListBox_MouseDoubleClick"/>
+            <Grid Margin="10">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <TextBlock Text="Доступные темы:" FontWeight="Bold" Grid.Row="0" Margin="0,0,0,10"/>
+                <ListBox x:Name="ThemeListBox" Grid.Row="1"
+                         MouseDoubleClick="ThemeListBox_MouseDoubleClick"
+                         HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
                 <Button Content="Применить" HorizontalAlignment="Center" Width="100"
-                        Margin="0,10,0,0" Click="ApplyThemeButton_Click"/>
-            </StackPanel>
+                        Grid.Row="2" Margin="0,10,0,0" Click="ApplyThemeButton_Click"/>
+            </Grid>
         </TabItem>
+
         <!-- Вкладка Горячие клавиши -->
         <TabItem Header="Горячие клавиши">
             <StackPanel Margin="10">
                 <TextBlock Text="Назначение комбинаций:" FontWeight="Bold" Margin="0,0,0,10"/>
-                <!-- Используем StackPanel вместо Grid, чтобы избежать сложностей -->
                 <StackPanel>
-                    <!-- Победа -->
                     <DockPanel Margin="0,5">
                         <TextBlock Text="+Победа:" VerticalAlignment="Center" Width="100"/>
                         <Label x:Name="LblWinHotkey" Content="Ctrl+Shift+W" Width="130"/>
                         <Button Content="Переназначить" Click="ChangeWinHotkey_Click" Margin="5,0,0,0"/>
                     </DockPanel>
-                    <!-- Поражение -->
                     <DockPanel Margin="0,5">
                         <TextBlock Text="+Поражение:" VerticalAlignment="Center" Width="100"/>
                         <Label x:Name="LblLossHotkey" Content="Ctrl+Shift+L" Width="130"/>
                         <Button Content="Переназначить" Click="ChangeLossHotkey_Click" Margin="5,0,0,0"/>
                     </DockPanel>
-                    <!-- Тема Default -->
                     <DockPanel Margin="0,5">
                         <TextBlock Text="Тема Default:" VerticalAlignment="Center" Width="100"/>
                         <Label x:Name="LblThemeDefaultHotkey" Content="Ctrl+Shift+1" Width="130"/>
                         <Button Content="Переназначить" Click="ChangeThemeDefaultHotkey_Click" Margin="5,0,0,0"/>
                     </DockPanel>
-                    <!-- Тема Cyberpunk -->
                     <DockPanel Margin="0,5">
                         <TextBlock Text="Тема Cyberpunk:" VerticalAlignment="Center" Width="100"/>
                         <Label x:Name="LblThemeCyberpunkHotkey" Content="Ctrl+Shift+2" Width="130"/>
                         <Button Content="Переназначить" Click="ChangeThemeCyberpunkHotkey_Click" Margin="5,0,0,0"/>
                     </DockPanel>
-                    <!-- Тема MinimalLight -->
                     <DockPanel Margin="0,5">
                         <TextBlock Text="Тема MinimalLight:" VerticalAlignment="Center" Width="100"/>
                         <Label x:Name="LblThemeMinimalLightHotkey" Content="Ctrl+Shift+3" Width="130"/>
@@ -53,6 +55,60 @@
                     </DockPanel>
                 </StackPanel>
             </StackPanel>
+        </TabItem>
+
+        <!-- Вкладка Zipline -->
+        <TabItem Header="Zipline">
+            <Grid Margin="10">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <!-- Лог будет занимать всё оставшееся место -->
+                </Grid.RowDefinitions>
+
+                <TextBlock Text="Настройки загрузки реплеев" FontWeight="Bold" Grid.Row="0" Margin="0,0,0,10"/>
+
+                <TextBlock Text="URL сервера Zipline:" Grid.Row="1"/>
+                <TextBox x:Name="ZiplineUrlTextBox" Grid.Row="1" Margin="0,2,0,6"/>
+
+                <TextBlock Text="Тип авторизации:" Grid.Row="2"/>
+                <ComboBox x:Name="AuthTypeComboBox" Grid.Row="2" Margin="0,2,0,6" SelectedIndex="0">
+                    <ComboBoxItem Content="Session (cookie)"/>
+                    <ComboBoxItem Content="Bearer (токен)"/>
+                    <ComboBoxItem Content="API Key (x-api-key)"/>
+                </ComboBox>
+
+                <TextBlock Text="Логин:" Grid.Row="3"/>
+                <TextBox x:Name="ZiplineLoginTextBox" Grid.Row="3" Margin="0,2,0,6"/>
+
+                <TextBlock Text="Пароль:" Grid.Row="4"/>
+                <PasswordBox x:Name="ZiplinePasswordBox" Grid.Row="4" Margin="0,2,0,6"/>
+
+                <TextBlock Text="Папка с реплеями:" Grid.Row="5"/>
+                <DockPanel Grid.Row="5" Margin="0,2,0,6">
+                    <Button Content="Обзор..." Click="BrowseReplayFolder_Click" DockPanel.Dock="Right"/>
+                    <TextBox x:Name="ReplayFolderTextBox" IsReadOnly="True"/>
+                </DockPanel>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Grid.Row="6" Margin="0,10,0,10">
+                    <Button Content="Сохранить настройки" Click="SaveZiplineSettings_Click" Width="120" Margin="0,0,10,0"/>
+                    <Button Content="Загрузить существующие" Click="UploadExisting_Click" Width="140"/>
+                </StackPanel>
+
+                <TextBlock Text="Лог событий:" FontWeight="Bold" Grid.Row="7" Margin="0,5,0,5"/>
+                <ScrollViewer Grid.Row="8" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                    <TextBox x:Name="LogTextBox" IsReadOnly="True" TextWrapping="Wrap" 
+                             Foreground="LightGreen" Background="Black" FontFamily="Consolas"
+                             VerticalAlignment="Stretch" HorizontalAlignment="Stretch"/>
+                </ScrollViewer>
+            </Grid>
         </TabItem>
     </TabControl>
 </Window>

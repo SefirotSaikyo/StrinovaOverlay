@@ -4,13 +4,13 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Forms;  // Для FolderBrowserDialog
 
 namespace StrinovaOverlay
 {
     public partial class SettingsWindow : Window
     {
         private UserSettings settings;
-        // Ссылка на главное окно для вызова перерегистрации горячих клавиш
         private MainWindow mainWindow;
 
         public SettingsWindow(UserSettings currentSettings, MainWindow mainWindow)
@@ -18,10 +18,11 @@ namespace StrinovaOverlay
             InitializeComponent();
             settings = currentSettings;
             this.mainWindow = mainWindow;
-            this.Owner = mainWindow;   // чтобы окно было модальным
+            this.Owner = mainWindow;
 
             LoadThemes();
             LoadCurrentHotkeys();
+            LoadZiplineSettings();
         }
 
         // ============ Темы ============
@@ -38,7 +39,6 @@ namespace StrinovaOverlay
                                       .ToList();
 
             ThemeListBox.ItemsSource = themeFiles;
-            // Выделяем текущую тему
             int index = themeFiles.IndexOf(settings.CurrentTheme);
             if (index >= 0)
                 ThemeListBox.SelectedIndex = index;
@@ -59,11 +59,11 @@ namespace StrinovaOverlay
             if (ThemeListBox.SelectedItem != null)
             {
                 string selected = ThemeListBox.SelectedItem.ToString();
-                mainWindow?.ApplyTheme(selected);   // mainWindow уже не будет null
+                mainWindow?.ApplyTheme(selected);
             }
             else
             {
-                MessageBox.Show("Сначала выберите тему.", "Внимание", MessageBoxButton.OK, MessageBoxImage.Information);
+                System.Windows.MessageBox.Show("Сначала выберите тему.", "Внимание", MessageBoxButton.OK, MessageBoxImage.Information);
             }
         }
 
@@ -131,5 +131,83 @@ namespace StrinovaOverlay
                 mainWindow?.RegisterAllHotkeys();
             }
         }
+
+        // ============ Zipline ============
+        private void LoadZiplineSettings()
+        {
+            ZiplineUrlTextBox.Text = settings.ZiplineUrl;
+            ZiplineLoginTextBox.Text = settings.ZiplineUsername;
+            ZiplinePasswordBox.Password = settings.ZiplinePassword;
+            ReplayFolderTextBox.Text = settings.ReplayFolderPath;
+
+            switch (settings.ZiplineAuthType)
+            {
+                case "Basic": AuthTypeComboBox.SelectedIndex = 2; break;
+                case "Bearer": AuthTypeComboBox.SelectedIndex = 1; break;
+                default: AuthTypeComboBox.SelectedIndex = 0; break; // API Key
+            }
+        }
+
+        private void BrowseReplayFolder_Click(object sender, RoutedEventArgs e)
+        {
+            using (var dialog = new FolderBrowserDialog())
+            {
+                dialog.Description = "Выберите папку с реплеями Strinova";
+                if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
+                {
+                    ReplayFolderTextBox.Text = dialog.SelectedPath;
+                }
+            }
+        }
+
+        private async void SaveZiplineSettings_Click(object sender, RoutedEventArgs e)
+        {
+            settings.ZiplineUrl = ZiplineUrlTextBox.Text;
+            settings.ZiplineUsername = ZiplineLoginTextBox.Text;
+            settings.ZiplinePassword = ZiplinePasswordBox.Password;
+            settings.ReplayFolderPath = ReplayFolderTextBox.Text;
+
+            switch (AuthTypeComboBox.SelectedIndex)
+            {
+                case 0: settings.ZiplineAuthType = "Session"; break;
+                case 1: settings.ZiplineAuthType = "Bearer"; break;
+                case 2: settings.ZiplineAuthType = "ApiKey"; break;
+            }
+
+            mainWindow?.SaveSettings();
+            LogToWindow("Настройки сохранены. Перезапуск сервиса...");
+            mainWindow?.RestartReplayUploader();
+
+            // Если выбран Session, выполняем вход сейчас (сервис также попробует при старте)
+            if (settings.ZiplineAuthType == "Session")
+            {
+                var loginService = new ReplayUploaderService(settings);
+                loginService.OnLog += LogToWindow;
+                await loginService.TryLoginAsync();
+                loginService.OnLog -= LogToWindow;
+            }
+        }
+        private async void UploadExisting_Click(object sender, RoutedEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(settings.ReplayFolderPath) ||
+                string.IsNullOrWhiteSpace(settings.ZiplineUrl))
+            {
+                System.Windows.MessageBox.Show("Сначала настройте URL и папку реплеев.", "Ошибка");
+                return;
+            }
+
+            var uploader = new ReplayUploaderService(settings);
+            uploader.OnLog += LogToWindow;
+            await uploader.UploadExistingFiles();
+            uploader.OnLog -= LogToWindow;
+        }
+
+        private void LogToWindow(string message)
+        {
+            LogTextBox.AppendText(message + Environment.NewLine);
+            LogTextBox.ScrollToEnd();
+        }
+
+  
     }
 }

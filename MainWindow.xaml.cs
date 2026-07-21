@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -30,6 +31,9 @@ namespace StrinovaOverlay
         private bool _isDragging = false;
         private Point _dragStartPoint;
 
+        // Сервис загрузки реплеев на Zipline
+        private ReplayUploaderService _replayUploaderService;
+
         public MainWindow()
         {
             InitializeComponent();
@@ -39,7 +43,7 @@ namespace StrinovaOverlay
             settingsFilePath = Path.Combine(baseDir, "stats.json");
             Directory.CreateDirectory(Path.Combine(baseDir, "Stats"));
 
-            // Иконка окна (app.ico должен лежать в корне проекта, Build Action = Resource)
+            // Иконка окна
             try { this.Icon = new BitmapImage(new Uri("pack://application:,,,/app.ico")); } catch { }
 
             // Загрузка настроек и темы
@@ -62,7 +66,7 @@ namespace StrinovaOverlay
             this.MouseLeftButtonUp += Window_MouseLeftButtonUp;
 
             // Привязка к процессу Strinova
-            this.Visibility = Visibility.Collapsed; // начинаем скрыто
+            this.Visibility = Visibility.Collapsed;
             _processCheckTimer = new DispatcherTimer();
             _processCheckTimer.Interval = TimeSpan.FromSeconds(3);
             _processCheckTimer.Tick += CheckGameProcess;
@@ -70,6 +74,14 @@ namespace StrinovaOverlay
                 _processCheckTimer.Start();
                 CheckGameProcess(null, null);
             };
+
+            // Инициализация сервиса загрузки реплеев (если настроена папка)
+            if (!string.IsNullOrWhiteSpace(settings.ReplayFolderPath) &&
+                Directory.Exists(settings.ReplayFolderPath))
+            {
+                _replayUploaderService = new ReplayUploaderService(settings);
+                _replayUploaderService.Start();
+            }
         }
 
         // ==================== ОБЩИЕ НАСТРОЙКИ ====================
@@ -87,7 +99,7 @@ namespace StrinovaOverlay
             else settings = new UserSettings();
         }
 
-        private void SaveSettings()
+        public void SaveSettings()
         {
             string json = JsonConvert.SerializeObject(settings, Formatting.Indented);
             File.WriteAllText(settingsFilePath, json);
@@ -115,7 +127,6 @@ namespace StrinovaOverlay
 
         private void UpdateBackground()
         {
-            // Используем корневой Border через Content — надёжнее, чем привязка по имени
             if (!(this.Content is Border mainBorder)) return;
             var imageBrush = TryFindResource("OverlayBackgroundImage") as ImageBrush;
             if (imageBrush != null)
@@ -234,6 +245,20 @@ namespace StrinovaOverlay
                     this.Visibility = Visibility.Collapsed;
             }
             catch { /* окно уже уничтожено */ }
+        }
+
+        // ==================== СЕРВИС ЗАГРУЗКИ РЕПЛЕЕВ ====================
+        public void RestartReplayUploader()
+        {
+            _replayUploaderService?.Stop();
+            _replayUploaderService = null;
+
+            if (!string.IsNullOrWhiteSpace(settings.ReplayFolderPath) &&
+                Directory.Exists(settings.ReplayFolderPath))
+            {
+                _replayUploaderService = new ReplayUploaderService(settings);
+                _replayUploaderService.Start();
+            }
         }
 
         // ==================== СЕЗОНЫ ====================
@@ -430,6 +455,7 @@ namespace StrinovaOverlay
         {
             SaveSeasonStats();
             _processCheckTimer?.Stop();
+            _replayUploaderService?.Dispose();
             _hotkeyManager?.Dispose();
             base.OnClosed(e);
         }
@@ -454,5 +480,13 @@ namespace StrinovaOverlay
         public string HotkeyThemeDefault { get; set; } = "Ctrl+Shift+1";
         public string HotkeyThemeCyberpunk { get; set; } = "Ctrl+Shift+2";
         public string HotkeyThemeMinimalLight { get; set; } = "Ctrl+Shift+3";
+
+        // Zipline settings
+        public string ZiplineUrl { get; set; } = "";
+        public string ZiplineUsername { get; set; } = "";
+        public string ZiplinePassword { get; set; } = "";
+        public string ZiplineAuthType { get; set; } = "Bearer";
+        public string ReplayFolderPath { get; set; } = "";
+        public List<string> UploadedReplays { get; set; } = new List<string>();
     }
 }
