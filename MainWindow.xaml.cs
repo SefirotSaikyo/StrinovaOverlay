@@ -23,49 +23,42 @@ namespace StrinovaOverlay
         private SeasonStats _currentSeasonStats = new SeasonStats();
         private string _currentSeasonFilePath;
 
-        // Привязка к игре
         private DispatcherTimer _processCheckTimer;
-        private string _gameProcessName = "strinova"; // Подправьте под точное имя процесса Strinova
+        private string _gameProcessName = "strinova";
 
-        // Перетаскивание окна
         private bool _isDragging = false;
         private Point _dragStartPoint;
 
-        // Сервис загрузки реплеев на Zipline
         private ReplayUploaderService _replayUploaderService;
+
+        // Флаг: true, если пользователь вручную скрыл окно
+        private bool _userHidden = false;
 
         public MainWindow()
         {
             InitializeComponent();
 
-            // Пути
             string baseDir = AppDomain.CurrentDomain.BaseDirectory;
             settingsFilePath = Path.Combine(baseDir, "stats.json");
             Directory.CreateDirectory(Path.Combine(baseDir, "Stats"));
 
-            // Иконка окна
             try { this.Icon = new BitmapImage(new Uri("pack://application:,,,/app.ico")); } catch { }
 
-            // Загрузка настроек и темы
             LoadSettings();
             ApplyCurrentTheme();
             UpdateBackground();
             UpdateOverlayImage();
 
-            // Сезоны
             LoadSeasonList();
             SelectCurrentSeason();
             UpdateUi();
 
-            // Горячие клавиши после загрузки окна
             this.Loaded += MainWindow_Loaded;
 
-            // Перетаскивание
             this.MouseLeftButtonDown += Window_MouseLeftButtonDown;
             this.MouseMove += Window_MouseMove;
             this.MouseLeftButtonUp += Window_MouseLeftButtonUp;
 
-            // Привязка к процессу Strinova
             this.Visibility = Visibility.Collapsed;
             _processCheckTimer = new DispatcherTimer();
             _processCheckTimer.Interval = TimeSpan.FromSeconds(3);
@@ -75,7 +68,6 @@ namespace StrinovaOverlay
                 CheckGameProcess(null, null);
             };
 
-            // Инициализация сервиса загрузки реплеев (если настроена папка)
             if (!string.IsNullOrWhiteSpace(settings.ReplayFolderPath) &&
                 Directory.Exists(settings.ReplayFolderPath))
             {
@@ -137,29 +129,24 @@ namespace StrinovaOverlay
 
         private void UpdateOverlayImage()
         {
-            // Ищем строку с именем файла в текущей теме
             var fileName = TryFindResource("OverlayImageFileName") as string;
             if (!string.IsNullOrWhiteSpace(fileName))
             {
-                // Файл должен лежать в папке Themes рядом с exe
                 string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Themes", fileName);
                 if (File.Exists(path))
                 {
                     OverlayImage.Source = new BitmapImage(new Uri(path));
                     OverlayImage.Visibility = Visibility.Visible;
 
-                    // Размеры – если не заданы, ставим 64x64 по умолчанию
                     double width = TryFindResource("OverlayImageWidth") as double? ?? 64;
                     double height = TryFindResource("OverlayImageHeight") as double? ?? 64;
                     OverlayImage.Width = width;
                     OverlayImage.Height = height;
-                    OverlayImage.Stretch = Stretch.Uniform; // сохраняем пропорции
+                    OverlayImage.Stretch = Stretch.Uniform;
 
-                    // Прозрачность
                     double opacity = TryFindResource("OverlayImageOpacity") as double? ?? 1.0;
                     OverlayImage.Opacity = opacity;
 
-                    // Выравнивание
                     if (TryFindResource("OverlayImageHAlign") is HorizontalAlignment ha)
                         OverlayImage.HorizontalAlignment = ha;
                     else
@@ -172,8 +159,6 @@ namespace StrinovaOverlay
                 }
                 else
                 {
-                    // Файл не найден — скрываем картинку и выводим предупреждение в отладку
-                    System.Diagnostics.Debug.WriteLine($"Overlay image not found: {path}");
                     OverlayImage.Visibility = Visibility.Collapsed;
                 }
             }
@@ -181,7 +166,9 @@ namespace StrinovaOverlay
             {
                 OverlayImage.Visibility = Visibility.Collapsed;
             }
-        }        // ==================== ГОРЯЧИЕ КЛАВИШИ ====================
+        }
+
+        // ==================== ГОРЯЧИЕ КЛАВИШИ ====================
         private void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
             if (_hotkeyManager == null)
@@ -199,6 +186,7 @@ namespace StrinovaOverlay
             RegisterHotkey(settings.HotkeyThemeDefault, () => Dispatcher.Invoke(() => ApplyTheme("Default")));
             RegisterHotkey(settings.HotkeyThemeCyberpunk, () => Dispatcher.Invoke(() => ApplyTheme("Cyberpunk")));
             RegisterHotkey(settings.HotkeyThemeMinimalLight, () => Dispatcher.Invoke(() => ApplyTheme("MinimalLight")));
+            RegisterHotkey(settings.HotkeyToggleVisibility, () => Dispatcher.Invoke(() => ToggleVisibility()));
         }
 
         private void RegisterHotkey(string hotkeyString, Action action)
@@ -239,12 +227,27 @@ namespace StrinovaOverlay
 
             try
             {
-                if (isRunning && this.Visibility != Visibility.Visible)
+                if (isRunning && this.Visibility != Visibility.Visible && !_userHidden)
                     this.Visibility = Visibility.Visible;
                 else if (!isRunning && this.Visibility == Visibility.Visible)
                     this.Visibility = Visibility.Collapsed;
             }
-            catch { /* окно уже уничтожено */ }
+            catch { }
+        }
+
+        // ==================== ПЕРЕКЛЮЧЕНИЕ ВИДИМОСТИ ====================
+        private void ToggleVisibility()
+        {
+            if (this.Visibility == Visibility.Visible)
+            {
+                this.Visibility = Visibility.Collapsed;
+                _userHidden = true;
+            }
+            else
+            {
+                this.Visibility = Visibility.Visible;
+                _userHidden = false;
+            }
         }
 
         // ==================== СЕРВИС ЗАГРУЗКИ РЕПЛЕЕВ ====================
@@ -480,6 +483,7 @@ namespace StrinovaOverlay
         public string HotkeyThemeDefault { get; set; } = "Ctrl+Shift+1";
         public string HotkeyThemeCyberpunk { get; set; } = "Ctrl+Shift+2";
         public string HotkeyThemeMinimalLight { get; set; } = "Ctrl+Shift+3";
+        public string HotkeyToggleVisibility { get; set; } = "Ctrl+Shift+H";
 
         // Zipline settings
         public string ZiplineUrl { get; set; } = "";

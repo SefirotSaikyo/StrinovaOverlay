@@ -53,6 +53,12 @@
                         <Label x:Name="LblThemeMinimalLightHotkey" Content="Ctrl+Shift+3" Width="130"/>
                         <Button Content="Переназначить" Click="ChangeThemeMinimalLightHotkey_Click" Margin="5,0,0,0"/>
                     </DockPanel>
+                    <!-- Новая горячая клавиша -->
+                    <DockPanel Margin="0,5">
+                        <TextBlock Text="Скрыть/показать:" VerticalAlignment="Center" Width="100"/>
+                        <Label x:Name="LblToggleVisibilityHotkey" Content="Ctrl+Shift+H" Width="130"/>
+                        <Button Content="Переназначить" Click="ChangeToggleVisibilityHotkey_Click" Margin="5,0,0,0"/>
+                    </DockPanel>
                 </StackPanel>
             </StackPanel>
         </TabItem>
@@ -70,7 +76,6 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
-                    <!-- Лог будет занимать всё оставшееся место -->
                 </Grid.RowDefinitions>
 
                 <TextBlock Text="Настройки загрузки реплеев" FontWeight="Bold" Grid.Row="0" Margin="0,0,0,10"/>

@@ -4,7 +4,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Forms;  // Для FolderBrowserDialog
+using System.Windows.Forms;
 
 namespace StrinovaOverlay
 {
@@ -75,6 +75,7 @@ namespace StrinovaOverlay
             LblThemeDefaultHotkey.Content = settings.HotkeyThemeDefault;
             LblThemeCyberpunkHotkey.Content = settings.HotkeyThemeCyberpunk;
             LblThemeMinimalLightHotkey.Content = settings.HotkeyThemeMinimalLight;
+            LblToggleVisibilityHotkey.Content = settings.HotkeyToggleVisibility;
         }
 
         private void ChangeWinHotkey_Click(object sender, RoutedEventArgs e)
@@ -132,6 +133,17 @@ namespace StrinovaOverlay
             }
         }
 
+        private void ChangeToggleVisibilityHotkey_Click(object sender, RoutedEventArgs e)
+        {
+            var capture = new HotkeyCaptureWindow() { Owner = this };
+            if (capture.ShowDialog() == true)
+            {
+                settings.HotkeyToggleVisibility = capture.CapturedHotkey;
+                LblToggleVisibilityHotkey.Content = capture.CapturedHotkey;
+                mainWindow?.RegisterAllHotkeys();
+            }
+        }
+
         // ============ Zipline ============
         private void LoadZiplineSettings()
         {
@@ -144,7 +156,7 @@ namespace StrinovaOverlay
             {
                 case "Basic": AuthTypeComboBox.SelectedIndex = 2; break;
                 case "Bearer": AuthTypeComboBox.SelectedIndex = 1; break;
-                default: AuthTypeComboBox.SelectedIndex = 0; break; // API Key
+                default: AuthTypeComboBox.SelectedIndex = 0; break;
             }
         }
 
@@ -178,7 +190,6 @@ namespace StrinovaOverlay
             LogToWindow("Настройки сохранены. Перезапуск сервиса...");
             mainWindow?.RestartReplayUploader();
 
-            // Если выбран Session, выполняем вход сейчас (сервис также попробует при старте)
             if (settings.ZiplineAuthType == "Session")
             {
                 var loginService = new ReplayUploaderService(settings);
@@ -187,6 +198,7 @@ namespace StrinovaOverlay
                 loginService.OnLog -= LogToWindow;
             }
         }
+
         private async void UploadExisting_Click(object sender, RoutedEventArgs e)
         {
             if (string.IsNullOrWhiteSpace(settings.ReplayFolderPath) ||
@@ -207,7 +219,5 @@ namespace StrinovaOverlay
             LogTextBox.AppendText(message + Environment.NewLine);
             LogTextBox.ScrollToEnd();
         }
-
-  
     }
 }

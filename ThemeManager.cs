@@ -23,7 +23,6 @@ namespace StrinovaOverlay
             var dict = new ResourceDictionary();
             dict.Source = new Uri(themePath, UriKind.RelativeOrAbsolute);
 
-            // Удаляем предыдущую тему из ресурсов приложения
             var oldDict = Application.Current.Resources.MergedDictionaries
                 .FirstOrDefault(d => d.Source != null && d.Source.OriginalString.Contains("Themes/"));
             if (oldDict != null)
